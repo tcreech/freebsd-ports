@@ -250,16 +250,13 @@
     SUBDIR += cimod
     SUBDIR += clad
     SUBDIR += clasp
-    SUBDIR += clblas
     SUBDIR += clblast
-    SUBDIR += clfft
     SUBDIR += clingcon
     SUBDIR += clingo
     SUBDIR += cliquer
     SUBDIR += cln
     SUBDIR += cloog
     SUBDIR += clp
-    SUBDIR += clrng
     SUBDIR += cm
     SUBDIR += cmh
     SUBDIR += cminpack

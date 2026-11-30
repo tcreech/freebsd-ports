@@ -385,7 +385,6 @@
     SUBDIR += evhz
     SUBDIR += evisum
     SUBDIR += evtviewer
-    SUBDIR += exa
     SUBDIR += extipl
     SUBDIR += extrace-freebsd
     SUBDIR += eza
@@ -436,7 +435,6 @@
     SUBDIR += fpart
     SUBDIR += framework-system
     SUBDIR += framework-tool-tui
-    SUBDIR += frand
     SUBDIR += freebsd-bsdlabel
     SUBDIR += freebsd-fdisk
     SUBDIR += freebsd-rustdate
@@ -682,7 +680,6 @@
     SUBDIR += libmbus
     SUBDIR += libptytty
     SUBDIR += libsunacl
-    SUBDIR += libsysstat
     SUBDIR += libsysstat-qt6
     SUBDIR += libtpms
     SUBDIR += libtree
@@ -1754,7 +1751,6 @@
     SUBDIR += yazi
     SUBDIR += ytop
     SUBDIR += z
-    SUBDIR += zbackup
     SUBDIR += zeitgeist
     SUBDIR += zellij
     SUBDIR += zelta
