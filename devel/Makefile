@@ -1327,7 +1327,6 @@
     SUBDIR += libdatrie
     SUBDIR += libdbusmenu
     SUBDIR += libdbusmenu-lxqt
-    SUBDIR += libdbusmenu-qt
     SUBDIR += libddoc
     SUBDIR += libddwaf
     SUBDIR += libdex
@@ -1353,7 +1352,6 @@
     SUBDIR += libestr
     SUBDIR += libev
     SUBDIR += libevdev
-    SUBDIR += libevdevplus
     SUBDIR += libevent
     SUBDIR += libevent-devel
     SUBDIR += libevt
@@ -1478,7 +1476,6 @@
     SUBDIR += libqcow
     SUBDIR += libqsbr
     SUBDIR += libqt6xdg
-    SUBDIR += libqtxdg
     SUBDIR += libr3
     SUBDIR += librashader
     SUBDIR += librcc
@@ -1540,7 +1537,6 @@
     SUBDIR += libublio
     SUBDIR += libubox
     SUBDIR += libudev-devd
-    SUBDIR += libuinputplus
     SUBDIR += libuiohook
     SUBDIR += libukcprog
     SUBDIR += libunicode
@@ -1717,7 +1713,6 @@
     SUBDIR += luv
     SUBDIR += lwgrp
     SUBDIR += lwp
-    SUBDIR += lxqt-build-tools
     SUBDIR += lxqt2-build-tools
     SUBDIR += lyra
     SUBDIR += m17n-db
@@ -6702,7 +6697,6 @@
     SUBDIR += qschematic
     SUBDIR += qscintilla2
     SUBDIR += qscintilla2-designerplugin
-    SUBDIR += qt-maybe
     SUBDIR += qt5
     SUBDIR += qt5-assistant
     SUBDIR += qt5-buildtools

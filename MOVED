@@ -5894,3 +5894,23 @@ lang/mono5.10||2026-11-30|Has expired: Ports default to a newer version, no cons
 science/aircraft-datcom||2026-11-30|Has expired: Ancient software, does not build with CMake 4
 mail/rspamd-devel||2026-11-30|Has expired: Behind the main port, does not build with CMake 4
 devel/luabind||2026-11-30|Has expired: Abandoned upstream, does not build with CMake 4
+devel/libdbusmenu-qt||2026-11-30|Has expired: Not needed for Qt6 apps, does not build with CMake 4
+devel/libevdevplus||2026-11-30|Has expired: Abandoned upstream, does not build with CMake 4
+dns/hesiod||2026-11-30|Has expired: This version has multiple vulnerabilities
+games/traingame||2026-11-30|Has expired: Abandoned upstream, does not build with CMake 4
+graphics/vapoursynth-waifu2x-ncnn-vulkan||2026-11-30|Has expired: Archived upstream, does not build with CMake 4
+multimedia/libvdpau-va-gl||2026-11-30|Has expired: Fails to build with newer cmake, superceded by VAAPI
+devel/libuinputplus||2026-11-30|Has expired: Abandoned upstream, does not build with CMake 4
+sysutils/lxqt-qtplugin||2026-11-30|Has expired: Depends on deprecated libdbusmenu-qt
+devel/libqtxdg|devel/libqt6xdg|2026-11-30|Has expired: Uses qt5 switch to qt6 variant devel/libqt6xdg
+x11/libfm-qt|x11/libfm-qt6|2026-11-30|Has expired: Uses qt5 switch to qt6 variant x11/libfm-qt6
+devel/lxqt-build-tools|devel/lxqt2-build-tools|2026-11-30|Has expired: Uses qt5 switch to qt6 variant devel/lxqt2-build-tools
+audio/oaml||2026-11-30|Has expired: Abandoned upstream, does not build with CMake 4
+security/gonepass||2026-11-30|Has expired: Abandoned upstream, does not build with CMake 4
+cad/libopencad||2026-11-30|Has expired: Abandoned upstream, does not build with CMake 4
+math/ogdf||2026-11-30|Has expired: Unmaintained, does not build with CMake 4
+devel/qt-maybe||2026-11-30|Has expired: Depends on unsupported Qt 5, no consumers left
+games/vavoom-extras||2026-11-30|Removed, part of expired games/vavoom
+games/vavoom||2026-11-30|Has expired: Last release 15 years ago, does not build with CMake 4
+science/minc-tools||2026-11-30|Has expired: Abandoned upstream, does not build with CMake 4
+sysutils/barrier||2026-11-30|Has expired: Deprecated upstream, does not build with CMake 4

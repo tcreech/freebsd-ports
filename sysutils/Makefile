@@ -107,7 +107,6 @@
     SUBDIR += bareos24-client
     SUBDIR += bareos24-server
     SUBDIR += bareos24-traymonitor
-    SUBDIR += barrier
     SUBDIR += bashtop
     SUBDIR += bastille
     SUBDIR += batmon
@@ -733,7 +732,6 @@
     SUBDIR += lxqt-policykit
     SUBDIR += lxqt-powermanagement
     SUBDIR += lxqt-qt6plugin
-    SUBDIR += lxqt-qtplugin
     SUBDIR += lxsplit
     SUBDIR += lxtask
     SUBDIR += lxterminal
