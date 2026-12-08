@@ -1,3 +1,135 @@
+  <vuln vid="9a5f4537-f31b-11f1-a1b3-4c526214c986">
+    <topic>rebar3 -- multiple vulnerabilities</topic>
+    <affects>
+      <package>
+	<name>rebar3</name>
+	<range><lt>3.28.1,1</lt></range>
+      </package>
+    </affects>
+    <description>
+	<body xmlns="http://www.w3.org/1999/xhtml">
+	<p>The rebar3 and hex_core security advisories report:</p>
+	<blockquote cite="https://github.com/erlang/rebar3/security/advisories/GHSA-6ggr-r7mh-2mv8">
+	  <ul>
+	    <li>CVE-2026-103060: rebar3 uses the publisher-controlled
+	      Hex <code>app</code> name of a dependency as its directory
+	      under <code>_build/</code> without validating it, so a
+	      published package, even a transitive dependency, can make
+	      <code>rebar3 get-deps</code> delete and overwrite a
+	      directory outside the build tree.</li>
+	    <li>CVE-2026-105274: the vendored hex_core decompresses
+	      registry and Erlang term API responses without size
+	      limits, so an untrusted mirror or API server can exhaust
+	      the memory of the Erlang VM.</li>
+	    <li>CVE-2026-141265: the vendored hex_core sends the user's
+	      Hex.pm OAuth token, or a CI job's OIDC token, to the API of
+	      any configured repository that has no API key of its
+	      own.</li>
+	    <li>CVE-2026-141137: on Windows, the vendored hex_core runs
+	      commands embedded in the device authorization verification
+	      URL when opening the browser.</li>
+	  </ul>
+	</blockquote>
+	</body>
+    </description>
+    <references>
+      <cvename>CVE-2026-103060</cvename>
+      <cvename>CVE-2026-105274</cvename>
+      <cvename>CVE-2026-141137</cvename>
+      <cvename>CVE-2026-141265</cvename>
+      <url>https://github.com/erlang/rebar3/security/advisories/GHSA-6ggr-r7mh-2mv8</url>
+      <url>https://github.com/hexpm/hex_core/security/advisories/GHSA-7c4r-cgf9-9jmq</url>
+      <url>https://github.com/hexpm/hex_core/security/advisories/GHSA-f4x4-qhcf-rrwh</url>
+      <url>https://github.com/hexpm/hex_core/security/advisories/GHSA-jpr7-62cv-j99c</url>
+      <url>https://github.com/erlang/rebar3/releases/tag/3.28.1</url>
+    </references>
+    <dates>
+      <discovery>2026-10-12</discovery>
+      <entry>2026-12-08</entry>
+    </dates>
+  </vuln>
+
+  <vuln vid="435a7172-f270-11f1-9b74-3497f65b111b">
+    <topic>phpmailer -- multiple vulnerabilities</topic>
+    <affects>
+	<package>
+	  <name>phpmailer7</name>
+	  <range><lt>7.4.0</lt></range>
+	</package>
+    </affects>
+    <description>
+	<body xmlns="http://www.w3.org/1999/xhtml">
+	  <p>The PHPMailer project reports:</p>
+	  <blockquote cite="https://github.com/PHPMailer/PHPMailer/releases/tag/v7.4.0">
+	    <p>Backslashes in attachment filenames are now escaped in
+	      addition to double quotes.</p>
+	    <p>Quoting of address names is now applied consistently to
+	      prevent address injection when in SMTPUTF8 mode with
+	      non-SMTP mailers.</p>
+	    <p>Header injection through the Priority property, through
+	      DKIM parameters, and MIME sub-part header injection through
+	      attachment MIME-type values are no longer possible.</p>
+	    <p>html2text() no longer uses a regex vulnerable to
+	      quadratic-time regular expression backtracking.</p>
+	    <p>Data left in the input buffer after STARTTLS would have
+	      been read as if it had been inside the TLS tunnel; the
+	      connection is now aborted instead.</p>
+	    <p>Punycoded addresses malformed due to using a mismatched
+	      CharSet could allow attacker-provided addresses to be used
+	      for sending.</p>
+	  </blockquote>
+	</body>
+    </description>
+    <references>
+	<url>https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jqw7-rprw-3x24</url>
+	<url>https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-wpxm-6j67-ccr4</url>
+	<url>https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-m63c-qqvj-57cp</url>
+	<url>https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-6p6c-7gc2-3mpg</url>
+	<url>https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-8pm4-gwh7-hq8h</url>
+	<url>https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-69mx-xjj2-3m35</url>
+	<url>https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-48ww-9fvv-776g</url>
+	<url>https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jr68-w5cp-4rp7</url>
+	<url>https://github.com/PHPMailer/PHPMailer/releases/tag/v7.4.0</url>
+    </references>
+    <dates>
+	<discovery>2026-12-04</discovery>
+	<entry>2026-12-07</entry>
+    </dates>
+  </vuln>
+
+  <vuln vid="435a9661-f270-11f1-9b74-3497f65b111b">
+    <topic>naxsi -- multiple vulnerabilities</topic>
+    <affects>
+	<package>
+	  <name>nginx-module-naxsi</name>
+	  <range><lt>1.8</lt></range>
+	</package>
+    </affects>
+    <description>
+	<body xmlns="http://www.w3.org/1999/xhtml">
+	  <p>The naxsi project reports:</p>
+	  <blockquote cite="https://github.com/wargio/naxsi/releases/tag/1.8">
+	    <p>JSON \uXXXX escapes bypass BODY XSS rules when 1205 is
+	      whitelisted.</p>
+	    <p>$HEADERS_VAR_X whitelist ignores the header name, enabling
+	      a WAF bypass.</p>
+	    <p>The multipart parser fails open on parse errors, which
+	      allows a WAF body bypass.</p>
+	  </blockquote>
+	</body>
+    </description>
+    <references>
+	<url>https://github.com/wargio/naxsi/security/advisories/GHSA-qgfg-7cvq-7vh3</url>
+	<url>https://github.com/wargio/naxsi/security/advisories/GHSA-8pvp-wgv9-xx3q</url>
+	<url>https://github.com/wargio/naxsi/security/advisories/GHSA-7mf3-9gcr-72gv</url>
+	<url>https://github.com/wargio/naxsi/releases/tag/1.8</url>
+    </references>
+    <dates>
+	<discovery>2026-12-06</discovery>
+	<entry>2026-12-07</entry>
+    </dates>
+  </vuln>
+
   <vuln vid="59629bf8-f286-11f1-92ea-3c7c3fba4204">
     <topic>dnsjava -- multiple vulnerabilities</topic>
     <affects>
@@ -845,6 +977,10 @@
 	<name>xrdp</name>
 	<range><lt>0.10.7,1</lt></range>
       </package>
+      <package>
+	<name>xrdp-devel</name>
+	<range><lt>0.10.80.b20261204,1</lt></range>
+      </package>
     </affects>
     <description>
 	<body xmlns="http://www.w3.org/1999/xhtml">
@@ -910,6 +1046,7 @@
     <dates>
       <discovery>2026-12-04</discovery>
       <entry>2026-12-05</entry>
+      <modified>2026-12-08</modified>
     </dates>
   </vuln>
 
