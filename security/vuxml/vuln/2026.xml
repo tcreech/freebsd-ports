@@ -1,3 +1,226 @@
+  <vuln vid="63c0c1d1-4621-4af5-a7e4-b7e3fd8cf431">
+    <topic>Unbound -- Multiple vulnerabilities</topic>
+    <affects>
+      <package>
+	<name>unbound</name>
+	<range><lt>1.26.3</lt></range>
+      </package>
+    </affects>
+    <description>
+	<body xmlns="http://www.w3.org/1999/xhtml">
+	<p>NLnet Labs released Unbound 1.26.3 with fixes for the following
+	  vulnerabilities:</p>
+	<ul>
+	  <li>CVE-2026-129515: a reply with an empty CNAME RRset to an ANY
+	    or RRSIG query crashes the resolver.</li>
+	  <li>CVE-2026-129554: possible heap use-after-free when a client
+	    query over a stream transport is jostled out.</li>
+	  <li>CVE-2026-131913: a DNS-over-QUIC CONNECTION_CLOSE frame with an
+	    empty reason crashes the logging path at verbosity 3 and
+	    above.</li>
+	  <li>CVE-2026-133557: possible arbitrary code execution through the
+	    DNS-over-QUIC acknowledgment callback.</li>
+	  <li>CVE-2026-133569: possible arbitrary code execution when a
+	    DNS-over-QUIC stream is jostled out.</li>
+	  <li>CVE-2026-133572: uninitialized heap memory is leaked on the
+	    cleartext error path of DNSCrypt processing.</li>
+	  <li>CVE-2026-134904: possible crash when fast_reload is used
+	    together with respip and tags.</li>
+	  <li>CVE-2026-134909: a race on outbound TCP traffic can lead to
+	    denial of service.</li>
+	  <li>CVE-2026-134912: a case-sensitive name comparison for DNS64 PTR
+	    queries can partially prevent synthesis.</li>
+	  <li>CVE-2026-134918: possible crash when fast_reload loads a
+	    logically malformed configuration.</li>
+	  <li>CVE-2026-137154: possible denial of service with
+	    tcp-connection-limit.</li>
+	</ul>
+	</body>
+    </description>
+    <references>
+      <cvename>CVE-2026-129515</cvename>
+      <cvename>CVE-2026-129554</cvename>
+      <cvename>CVE-2026-131913</cvename>
+      <cvename>CVE-2026-133557</cvename>
+      <cvename>CVE-2026-133569</cvename>
+      <cvename>CVE-2026-133572</cvename>
+      <cvename>CVE-2026-134904</cvename>
+      <cvename>CVE-2026-134909</cvename>
+      <cvename>CVE-2026-134912</cvename>
+      <cvename>CVE-2026-134918</cvename>
+      <cvename>CVE-2026-137154</cvename>
+      <url>https://community.nlnetlabs.nl/t/unbound-1-26-3-released/3531</url>
+      <url>https://github.com/NLnetLabs/unbound/releases/tag/release-1.26.3</url>
+    </references>
+    <dates>
+      <discovery>2026-12-09</discovery>
+      <entry>2026-12-09</entry>
+    </dates>
+  </vuln>
+
+  <vuln vid="1a69be7f-7e54-4924-aa4c-0baa8aeb38a1">
+    <topic>Apache ZooKeeper -- multiple vulnerabilities</topic>
+    <affects>
+      <package>
+	<name>zookeeper</name>
+	<name>libzookeeper</name>
+	<range><lt>3.9.7</lt></range>
+      </package>
+    </affects>
+    <description>
+	<body xmlns="http://www.w3.org/1999/xhtml">
+	<p>The Apache ZooKeeper project reports:</p>
+	<blockquote cite="https://zookeeper.apache.org/security.html">
+	  <ul>
+	    <li>CVE-2026-115448: Unbounded recursion in snapshot
+	      serialization allows a client to render the server
+	      unrecoverable.</li>
+	    <li>CVE-2026-100302: Denial of service through unbounded memory
+	      allocation in multiRead request handling.</li>
+	    <li>CVE-2026-100300: Unauthenticated persistent denial of service
+	      via unvalidated quota-node data and paths crashing the
+	      transaction-apply thread.</li>
+	    <li>CVE-2026-100252: SASL authorization bypass on the client port
+	      through a client-supplied authorization ID.</li>
+	    <li>CVE-2026-100235: ACL enforcement bypass allows unauthorized
+	      operations to commit after an ACL revocation.</li>
+	    <li>CVE-2026-84501: Operational log forgery via newline injection
+	      in EnsembleAuthenticationProvider.</li>
+	    <li>CVE-2026-84439: Audit log injection via unsanitized output
+	      from multiple sources.</li>
+	    <li>CVE-2026-79993: Missing ACL check on deleteContainer opcode
+	      allows unauthorized deletion of any empty persistent/container
+	      znode.</li>
+	    <li>CVE-2026-59969: Improper validation of certificate with host
+	      mismatch in FIPS mode.</li>
+	    <li>CVE-2026-59739: Information disclosure via SetWatches
+	      reconnect replay.</li>
+	    <li>CVE-2026-24308: Sensitive information disclosure in client
+	      configuration handling.</li>
+	    <li>CVE-2026-24281: Reverse-DNS fallback enables hostname
+	      verification bypass in ZooKeeper ZKTrustManager.</li>
+	    <li>CVE-2024-23944: Information disclosure in persistent watcher
+	      handling.</li>
+	  </ul>
+	</blockquote>
+	</body>
+    </description>
+    <references>
+      <cvename>CVE-2026-115448</cvename>
+      <cvename>CVE-2026-100302</cvename>
+      <cvename>CVE-2026-100300</cvename>
+      <cvename>CVE-2026-100252</cvename>
+      <cvename>CVE-2026-100235</cvename>
+      <cvename>CVE-2026-84501</cvename>
+      <cvename>CVE-2026-84439</cvename>
+      <cvename>CVE-2026-79993</cvename>
+      <cvename>CVE-2026-59969</cvename>
+      <cvename>CVE-2026-59739</cvename>
+      <cvename>CVE-2026-24308</cvename>
+      <cvename>CVE-2026-24281</cvename>
+      <cvename>CVE-2024-23944</cvename>
+      <url>https://zookeeper.apache.org/security.html</url>
+    </references>
+    <dates>
+      <discovery>2024-03-04</discovery>
+      <entry>2026-12-08</entry>
+    </dates>
+  </vuln>
+
+  <vuln vid="ba4f5953-f3da-11f1-a1b3-4c526214c986">
+    <topic>Erlang/OTP -- multiple vulnerabilities in erts, compiler, ssh, public_key and ssl</topic>
+    <affects>
+      <package>
+	<name>erlang</name>
+	<range><lt>28.5.0.10,4</lt></range>
+      </package>
+      <package>
+	<name>erlang-runtime27</name>
+	<range><lt>27.3.4.21</lt></range>
+      </package>
+      <package>
+	<name>erlang-runtime28</name>
+	<range><lt>28.5.0.10</lt></range>
+      </package>
+      <package>
+	<name>erlang-runtime29</name>
+	<range><lt>29.2</lt></range>
+      </package>
+    </affects>
+    <description>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+	<p>The Erlang/OTP project reports:</p>
+	<blockquote cite="https://github.com/erlang/otp/security/advisories">
+	  <p>OTP 29.2, 28.5.0.10 and 27.3.4.21 fix the following
+	  issues:</p>
+	  <ul>
+	    <li>CVE-2026-128875: a bug in the packet parsing of
+	    inet_drv TCP sockets using {read_ahead,false}, some
+	    {packet,Type} options and/or a small {buffer,Size} could
+	    let a connecting peer crash the VM, or, for a server that
+	    sends back parts of the received data, perform a remote
+	    code execution attack.</li>
+	    <li>CVE-2026-133565: erlang:decode_packet/3 with packet
+	    type 4 and sizes close to UINT_MAX could return a broken
+	    binary exposing VM memory, exhaust memory, or crash the
+	    VM.  gen_tcp and ssl sockets using the corresponding
+	    options are also affected.</li>
+	    <li>CVE-2026-125415: the x86-64 JIT could let some binary
+	    matches with a skipped variable-size segment succeed when
+	    they should fail.</li>
+	    <li>CVE-2026-133560: the destructive update pass in the
+	    compiler has been disabled by default due to security
+	    risks.</li>
+	    <li>CVE-2026-116963: an SFTP server with the root option
+	    set followed symbolic links inside the root that pointed
+	    outside it, so clients could read, create, modify and
+	    delete files outside the root directory.</li>
+	    <li>CVE-2026-129343: public_key:pkix_path_validation/3 did
+	    not intersect the permitted name constraints of all CA
+	    certificates in a chain, so a subordinate CA could issue
+	    certificates for names it was constrained out of.  This
+	    also affected certificate verification in ssl.</li>
+	    <li>CVE-2026-130425: the signature algorithm identifier of
+	    a certificate, CRL or OCSP response was not checked
+	    against the signer's public key, so the
+	    signature_algs_cert and signature_algs options of ssl did
+	    not restrict ML-DSA, SLH-DSA and EdDSA parameter sets as
+	    intended in TLS 1.3.</li>
+	    <li>CVE-2026-123639: the fix for CVE-2026-58227 only
+	    mitigated the problem; an unordered certificate chain
+	    with extra certificates could still keep a TLS or DTLS
+	    handshake busy for minutes.</li>
+	  </ul>
+	</blockquote>
+      </body>
+    </description>
+    <references>
+      <cvename>CVE-2026-116963</cvename>
+      <cvename>CVE-2026-123639</cvename>
+      <cvename>CVE-2026-125415</cvename>
+      <cvename>CVE-2026-128875</cvename>
+      <cvename>CVE-2026-129343</cvename>
+      <cvename>CVE-2026-130425</cvename>
+      <cvename>CVE-2026-133560</cvename>
+      <cvename>CVE-2026-133565</cvename>
+      <url>https://github.com/erlang/otp/security/advisories/GHSA-3mmc-xjxm-qx9w</url>
+      <url>https://github.com/erlang/otp/security/advisories/GHSA-2h93-86rm-vw2c</url>
+      <url>https://github.com/erlang/otp/security/advisories/GHSA-w529-g9cj-9xcv</url>
+      <url>https://github.com/erlang/otp/security/advisories/GHSA-2vvw-vjfq-f59r</url>
+      <url>https://github.com/erlang/otp/security/advisories/GHSA-c27v-55x7-wfvf</url>
+      <url>https://github.com/erlang/otp/security/advisories/GHSA-89j7-9chq-5cc9</url>
+      <url>https://github.com/erlang/otp/security/advisories/GHSA-75q3-ppwc-2ghp</url>
+      <url>https://github.com/erlang/otp/security/advisories/GHSA-jg9p-6p65-g6mj</url>
+      <url>https://github.com/erlang/otp/releases/tag/OTP-29.2</url>
+      <url>https://github.com/erlang/otp/releases/tag/OTP-28.5.0.10</url>
+      <url>https://github.com/erlang/otp/releases/tag/OTP-27.3.4.21</url>
+    </references>
+    <dates>
+      <discovery>2026-12-09</discovery>
+      <entry>2026-12-09</entry>
+    </dates>
+  </vuln>
+
   <vuln vid="e4a846e3-5dfe-4a1e-84a0-b008a2b8950b">
     <topic>chromium -- security fixes</topic>
     <affects>
