@@ -5,6 +5,43 @@ they are unavoidable.
 You should get into the habit of checking this file for changes each time
 you update your ports collection, before attempting any port upgrades.
 
+20261208:
+  AFFECTS: users of www/remark42
+  AUTHOR: delphij@FreeBSD.org
+
+  remark42 has been updated to 1.19.0, which has incompatible changes.
+  Back up your data (service remark backup) and read the upstream
+  upgrade notes before restarting the service:
+
+    https://github.com/umputun/remark42/releases/tag/v1.19.0
+
+  Most notably, comments with links are now held for admin approval by
+  default (set remark_premoderation="none" to keep the old behaviour),
+  and email sign-in and notifications are disabled unless
+  remark_auth_email_from and remark_notify_email_from are set.
+
+  The rc script now stores a generated secret in /var/db/remark42/secret
+  when remark_secret is unset, instead of making a new one on every start.
+
+20261208:
+  AFFECTS: open-motif users
+  AUTHOR: cy@FreeBSD.org
+
+  The default Motif has changed from x11-toolkits/open-motif to
+  x11-toolkits/thentenaar-motif. Some bugs and quirks have been either
+  fixed or rectified, i.e. editres support has been removed and now
+  provided by the Xmu library instead.
+
+  Users who wish to remain with open-motif must put WANT_OPEN_MOTIF=yes in
+  make.conf. It is not advised to place WANT_OPEN_MOTIF in a port's Makefile
+  as this will result in dependency conflicts.
+
+  Users of editors/nedit will need to put WANT_OPEN_MOTIF=yes in make.conf.
+
+  When switching from open-motif to thentenaar-motif, to the respecitive
+  -devel ports, or lesstif, all installed Motif ports must be rebuilt and
+  reinstalled.
+
 20261206:
   AFFECTS: users of net/xrdp
   AUTHOR: meta@FreeBSD.org
