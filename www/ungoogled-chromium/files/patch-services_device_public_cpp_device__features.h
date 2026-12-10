@@ -1,8 +1,8 @@
---- services/device/public/cpp/device_features.h.orig	2026-08-13 07:41:05 UTC
+--- services/device/public/cpp/device_features.h.orig	2026-11-30 23:13:45 UTC
 +++ services/device/public/cpp/device_features.h
-@@ -64,11 +64,11 @@ extern const DEVICE_FEATURES_EXPORT
- 
- DEVICE_FEATURES_EXPORT bool IsOsLevelGeolocationPermissionSupportEnabled();
+@@ -69,11 +69,11 @@ GetLocationProviderManagerMode();
+ DEVICE_FEATURES_EXPORT device::mojom::LocationProviderManagerMode
+ GetLocationProviderManagerMode();
  
 -#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_LINUX)
 +#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_BSD)

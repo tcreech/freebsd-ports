@@ -1,6 +1,6 @@
---- chrome/common/webui_url_constants.cc.orig	2026-08-13 07:41:05 UTC
+--- chrome/common/webui_url_constants.cc.orig	2026-12-09 13:05:12 UTC
 +++ chrome/common/webui_url_constants.cc
-@@ -189,7 +189,7 @@ base::span<const base::cstring_view> ChromeURLHosts() 
+@@ -190,7 +190,7 @@ base::span<const base::cstring_view> ChromeURLHosts() 
        kChromeUITermsHost,
  #endif
        kChromeUITranslateInternalsHost,

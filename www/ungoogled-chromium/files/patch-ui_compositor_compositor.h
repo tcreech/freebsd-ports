@@ -1,6 +1,6 @@
---- ui/compositor/compositor.h.orig	2026-08-13 07:41:05 UTC
+--- ui/compositor/compositor.h.orig	2026-11-30 23:13:45 UTC
 +++ ui/compositor/compositor.h
-@@ -463,7 +463,7 @@ class COMPOSITOR_EXPORT Compositor
+@@ -444,7 +444,7 @@ class COMPOSITOR_EXPORT Compositor
    // base::PowerSuspendObserver:
    void OnResume() override;
  

@@ -1,6 +1,6 @@
---- components/feature_engagement/public/feature_list.cc.orig	2026-08-13 07:41:05 UTC
+--- components/feature_engagement/public/feature_list.cc.orig	2026-11-30 23:13:45 UTC
 +++ components/feature_engagement/public/feature_list.cc
-@@ -247,7 +247,7 @@ const base::Feature* const kAllFeatures[] = {
+@@ -258,7 +258,7 @@ const base::Feature* const kAllFeatures[] = {
  #endif  // BUILDFLAG(IS_IOS)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_APPLE) || BUILDFLAG(IS_LINUX) || \
@@ -9,16 +9,16 @@
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
      &kEsbDownloadRowPromoFeature,
  #endif
-@@ -336,7 +336,7 @@ const base::Feature* const kAllFeatures[] = {
+@@ -363,7 +363,7 @@ const base::Feature* const kAllFeatures[] = {
          // BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_FUCHSIA)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_APPLE) || BUILDFLAG(IS_LINUX) || \
 -    BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_FUCHSIA)
 +    BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_FUCHSIA) || BUILDFLAG(IS_BSD)
      // keep-sorted start case=no
+     &kIPH_AutofillAmbientAutofillSpiiDisclaimer,
      &kIPHAutofillAccountNameEmailSuggestionFeature,
-     &kIPHAutofillAiOptInFeature,
-@@ -370,7 +370,7 @@ const base::Feature* const kAllFeatures[] = {
+@@ -396,7 +396,7 @@ const base::Feature* const kAllFeatures[] = {
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -27,9 +27,9 @@
      // keep-sorted start case=no
      &kIPHDesktopPWAsLinkCapturingLaunch,
      &kIPHDesktopPWAsLinkCapturingLaunchAppInTab,
-@@ -378,7 +378,7 @@ const base::Feature* const kAllFeatures[] = {
- #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
-         // BUILDFLAG(IS_CHROMEOS)
+@@ -408,7 +408,7 @@ const base::Feature* const kAllFeatures[] = {
+     &kIPHExtensionsPinnedByDefaultFeature,
+ #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
  
 -#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
 +#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_BSD)

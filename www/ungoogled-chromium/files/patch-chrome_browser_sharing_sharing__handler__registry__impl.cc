@@ -1,6 +1,6 @@
---- chrome/browser/sharing/sharing_handler_registry_impl.cc.orig	2026-06-05 13:45:06 UTC
+--- chrome/browser/sharing/sharing_handler_registry_impl.cc.orig	2026-11-30 23:13:45 UTC
 +++ chrome/browser/sharing/sharing_handler_registry_impl.cc
-@@ -28,7 +28,7 @@
+@@ -27,7 +27,7 @@
  #endif  // BUILDFLAG(IS_ANDROID)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -10,7 +10,7 @@
  #endif
  
 @@ -80,7 +80,7 @@ SharingHandlerRegistryImpl::SharingHandlerRegistryImpl
- #endif  // !BUILDFLAG(IS_ANDROID)
+   }
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
 -    BUILDFLAG(IS_CHROMEOS)

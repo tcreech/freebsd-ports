@@ -1,6 +1,6 @@
---- chrome/common/webui_url_constants.h.orig	2026-08-13 07:41:05 UTC
+--- chrome/common/webui_url_constants.h.orig	2026-11-30 23:13:46 UTC
 +++ chrome/common/webui_url_constants.h
-@@ -480,12 +480,12 @@ bool IsSystemWebUIHost(std::string_view host);
+@@ -456,12 +456,12 @@ bool IsSystemWebUIHost(std::string_view host);
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -15,7 +15,7 @@
  inline constexpr char kChromeUIDefaultBrowserModalURL[] =
      "chrome://default-browser-modal/";
  inline constexpr char kChromeUIDefaultBrowserModalHost[] =
-@@ -508,11 +508,11 @@ inline constexpr char kChromeUILinuxProxyConfigHost[] 
+@@ -484,11 +484,11 @@ inline constexpr char kChromeUILinuxProxyConfigHost[] 
  #endif
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS) || \
@@ -29,12 +29,3 @@
  inline constexpr char kChromeUIBrowserSwitchHost[] = "browser-switch";
  inline constexpr char kChromeUIBrowserSwitchURL[] = "chrome://browser-switch/";
  inline constexpr char kChromeUIIntroDefaultBrowserSubPage[] = "default-browser";
-@@ -548,7 +548,7 @@ inline constexpr char kChromeUIUpdaterHost[] = "update
- inline constexpr char kChromeUIUpdaterURL[] = "chrome://updater/";
- #endif
- 
--#if ((BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)) && \
-+#if ((BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_BSD)) && \
-      defined(TOOLKIT_VIEWS)) ||                         \
-     defined(USE_AURA)
- inline constexpr char kChromeUITabModalConfirmDialogHost[] =
