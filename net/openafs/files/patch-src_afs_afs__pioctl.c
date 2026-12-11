@@ -1,6 +1,6 @@
---- src/afs/afs_pioctl.c.orig	2024-10-03 22:32:45 UTC
+--- src/afs/afs_pioctl.c.orig	2026-11-19 17:47:25 UTC
 +++ src/afs/afs_pioctl.c
-@@ -1250,8 +1250,12 @@ afs_syscall_pioctl(char *path, unsigned int com, caddr
+@@ -1252,8 +1252,12 @@ afs_syscall_pioctl(char *path, unsigned int com, caddr
  	AFS_GLOCK();
  #else
  #if defined(AFS_FBSD_ENV)
