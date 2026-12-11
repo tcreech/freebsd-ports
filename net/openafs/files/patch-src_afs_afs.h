@@ -1,4 +1,4 @@
---- src/afs/afs.h.orig	2024-10-03 22:32:45 UTC
+--- src/afs/afs.h.orig	2026-11-19 17:47:25 UTC
 +++ src/afs/afs.h
 @@ -155,6 +155,7 @@ struct dcache;
  #define AFS_VMSYNC_INVAL 2	/* sync and invalidate pages */
@@ -8,7 +8,7 @@
  
  /* background request structure */
  #define	BPARMS		4
-@@ -968,8 +969,8 @@ struct vcache {
+@@ -1003,8 +1004,8 @@ struct vcache {
      struct cred *cred;		/* last writer's cred */
      struct bhv_desc vc_bhv_desc;	/* vnode's behavior data. */
  #endif				/* AFS_SGI_ENV */
