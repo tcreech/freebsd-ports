@@ -1,78 +1,103 @@
+Replace the one-shot dhcp_lease with a long-running host-side client.
+
+A dhclient run once at ADD and killed leaves a lease nobody renews: the
+LAN's server reclaims the address at expiry and the container is left on
+a dead one. Run the client on the epair a side instead -- the b side
+leaves for the jail at the vnet move and would take the client with it
+-- where it stays for the container's lifetime, identifies itself with
+the container's MAC as dhcp-client-identifier, and configures the jail
+side from its renewal hook with ifconfig -j. Nothing ever runs inside
+the container, which is also what keeps this open to Linux jail users.
+Per-container-and-interface state beside the epair state; DEL stops the
+client before destroying the epair; the lease is left to expire, base
+dhclient having no release code path and none being invented here.
+
 --- epair
 +++ epair
-@@ -150,42 +150,96 @@
+@@ -313,44 +313,107 @@ dhcp_hostname() {
      echo "${name:-container}"
  }
  
 -# dhcp_lease <interface> -- ask the LAN's DHCP server for an address on an
 -# interface that is still on the HOST side of the epair.
-+# dhcp_state_dir <container id> -- where a container's long-running DHCP
-+# client keeps its pid, lease, config, hook script and result. Keyed by
-+# container id (not $$, which dies with the plugin) so DEL can find the
-+# client again.
++# dhcp_state_dir <container id> <jail iface> -- where one interface's
++# long-running DHCP client keeps its pid, lease, config, hook script and
++# result. Keyed by container id and interface name (not $$, which dies with
++# the plugin) so DEL can find the client again, and so two DHCP networks on
++# one container each keep their own lease.
 +dhcp_state_dir() {
 +    local state_dir="${CNI_EPAIR_STATE:-/var/run/cni/freebsd-epair}"
-+    echo "$state_dir/$1.dhcp"
++    echo "$state_dir/$1.$2.dhcp"
 +}
 +
 +# start_dhcp_client <container id> <host iface> <client mac> <jail id> <jail iface>
- #
--# It has to happen here rather than inside the jail: DHCP needs BPF to
--# broadcast, and a container has neither /dev/bpf nor a dhclient binary. The
--# host has both, and the request carries the b-side's MAC, so a reservation
--# keyed on that MAC resolves exactly as it would for a physical host.
++#
 +# Lease maintenance has to happen here, on the host side, and it has to be
 +# LONG-RUNNING. It cannot happen inside the jail: DHCP needs BPF to broadcast,
-+# and a container has neither /dev/bpf nor a dhclient binary. And a client run
-+# once at ADD and killed leaves a lease nobody ever renews: the LAN's server
-+# reclaims the address at expiry and the container is left on a dead one.
- #
--# dhclient is caged with its own config and a script that records the lease and
--# configures nothing: the stock /sbin/dhclient-script would rewrite the HOST's
--# resolv.conf and default route.
++# and a container has neither /dev/bpf nor a dhclient binary -- and nothing
++# inside the jail can run one either, which is what makes a host-side client
++# work for any userland, Linux ones included. And a client run once at ADD and
++# killed leaves a lease nobody ever renews: the LAN's server reclaims the
++# address at expiry and the container is left on a dead one.
++#
 +# dhclient runs against the epair's a side, which stays in the host, and
 +# daemonizes itself after the first BOUND to renew for the container's
 +# lifetime -- the per-container equivalent of the long-running host daemon the
 +# Linux CNI dhcp plugin talks to. The b side must already be in the jail and
 +# renamed, because the hook script configures it by its final name.
  #
+-# It has to happen here rather than inside the jail: DHCP needs BPF to
+-# broadcast, and a container has neither /dev/bpf nor a dhclient binary. The
+-# host has both, and the request carries the b-side's MAC, so a reservation
+-# keyed on that MAC resolves exactly as it would for a physical host.
++# The lease is the container's, not the host's, in two ways: the request sends
++# dhcp-client-identifier of the container's MAC, so a reservation keyed on
++# that MAC resolves as it would for a physical host even though chaddr carries
++# the a side's MAC; and the hook script configures the JAIL side, so a renewal
++# that changes the address moves the container with it. The stock
++# /sbin/dhclient-script is not used: it would rewrite the HOST's resolv.conf
++# and default route.
+ #
+-# dhclient is caged with its own config and a script that records the lease and
+-# configures nothing: the stock /sbin/dhclient-script would rewrite the HOST's
+-# resolv.conf and default route.
++# The first lease event only records the result -- cmd_add configures the jail
++# from it. Every later event is applied by the script itself.
+ #
 -# Prints "<address>/<prefix> <gateway> <dns>"; empty on failure.
 -dhcp_lease() {
 -    local iface="$1"
--    local dir="${CNI_EPAIR_RUN:-/var/run}/cni-epair-dhcp.$$"
-+# The lease is the container's, not the host's, in two ways: the request sends
-+# dhcp-client-identifier of the b-side MAC, so a reservation keyed on that MAC
-+# resolves as it would for a physical host even though chaddr carries the a
-+# side's MAC; and the hook script configures the JAIL side, so a renewal that
-+# changes the address moves the container with it. The stock
-+# /sbin/dhclient-script is not used: it would rewrite the HOST's resolv.conf
-+# and default route.
-+#
-+# The first lease event only records the result -- cmd_add configures the jail
-+# from it. Every later event is applied by the script itself.
-+#
-+# Blocks until the first lease or the timeout. Stops the client and fails if
-+# no lease arrives.
+-    DHCP_DIR="${CNI_EPAIR_RUN:-/var/run}/cni-epair-dhcp.$$"
++# Sets DHCP_DIR (kept on success: DEL reads the pid file from it) and DHCP_PID
++# (the launcher, for cleanup_add_state). Blocks until the first lease or the
++# timeout; stops the client and returns 1 if no lease arrives.
 +start_dhcp_client() {
 +    local container_id="$1" iface="$2" client_mac="$3"
 +    local jid="$4" jail_if="$5"
-+    local dir=$(dhcp_state_dir "$container_id")
++    DHCP_DIR=$(dhcp_state_dir "$container_id" "$jail_if")
+     DHCP_PID=""
+-    DHCP_LEASE=""
      local wait_max="${CNI_EPAIR_DHCP_TIMEOUT:-20}"
 +
-+    rm -rf "$dir"
-     mkdir -p "$dir" || return 1
++    rm -rf "$DHCP_DIR"
+     mkdir -p "$DHCP_DIR" || { DHCP_DIR=""; return 1; }
  
 -    # The output path is baked into the script rather than passed in the
 -    # environment: dhclient builds the script's environment itself and does not
 -    # pass ours through, so an exported variable never arrives.
--    printf '#!/bin/sh\nLEASE_OUT=%s\n' "$dir/result" > "$dir/script"
+-    printf '#!/bin/sh\nLEASE_OUT=%s\n' "$DHCP_DIR/result" > "$DHCP_DIR/script"
 +    # Paths are baked into the script rather than passed in the environment:
 +    # dhclient builds the script's environment itself and does not pass ours
 +    # through, so an exported variable never arrives.
 +    printf '#!/bin/sh\nLEASE_OUT=%s\nLOG_OUT=%s\nJID=%s\nJAIL_IF=%s\n' \
-+        "$dir/result" "$LOG_FILE" "$jid" "$jail_if" > "$dir/script"
-     cat >> "$dir/script" <<'EOS'
++        "$DHCP_DIR/result" "$LOG_FILE" "$jid" "$jail_if" > "$DHCP_DIR/script"
+     cat >> "$DHCP_DIR/script" <<'EOS'
 +exec >>"$LOG_OUT" 2>&1
++# dhclient runs this script by itself, with none of the plugin's functions in
++# its environment, so what helpers it needs it grows itself.
++say() {
++    echo "$(date '+%Y-%m-%d %H:%M:%S') [$$] renewal: $*" >>"$LOG_OUT"
++}
  case "$reason" in
  BOUND|RENEW|REBIND|REBOOT)
 -    printf '%s %s %s %s\n' "$new_ip_address" "$new_subnet_mask" \
@@ -83,6 +108,7 @@
 +            ifconfig -j "$JID" "$JAIL_IF" remove "$old_ip_address" >/dev/null 2>&1
 +        fi
 +        ifconfig -j "$JID" "$JAIL_IF" inet "$new_ip_address" netmask "$new_subnet_mask" >/dev/null 2>&1
++        say "applied lease $new_ip_address/$new_subnet_mask via ${new_routers:-no router}"
 +        if [ -n "$new_routers" ] && [ "$new_routers" != "$old_routers" ]; then
 +            route -j "$JID" delete default >/dev/null 2>&1
 +            route -j "$JID" add default ${new_routers%% *} >/dev/null 2>&1
@@ -96,76 +122,92 @@
  esac
  exit 0
  EOS
-     chmod 0755 "$dir/script"
--    echo "interface \"$iface\" { send host-name \"$(dhcp_hostname)\"; script \"$dir/script\"; }" > "$dir/conf"
+     chmod 0755 "$DHCP_DIR/script"
+-    echo "interface \"$iface\" { send host-name \"$(dhcp_hostname)\"; script \"$DHCP_DIR/script\"; }" > "$DHCP_DIR/conf"
  
--    dhclient -d -c "$dir/conf" -l "$dir/lease" -p "$dir/pid" "$iface" \
+-    dhclient -d -c "$DHCP_DIR/conf" -l "$DHCP_DIR/lease" -p "$DHCP_DIR/pid" "$iface" \
 +    {
 +        echo "interface \"$iface\" {"
 +        echo "    send host-name \"$(dhcp_hostname)\";"
 +        [ -n "$client_mac" ] && \
 +            echo "    send dhcp-client-identifier 1:$client_mac;"
-+        echo "    script \"$dir/script\";"
++        echo "    script \"$DHCP_DIR/script\";"
 +        echo "}"
-+    } > "$dir/conf"
++    } > "$DHCP_DIR/conf"
 +
 +    # No -d: dhclient stays in the foreground until configured and then
 +    # detaches to renew. Only kill it on failure; on success it outlives this
 +    # script, and cmd_del stops it via the pid file. Its stdout/stderr go to
 +    # the log so the daemon cannot hold podman's result pipe open.
-+    dhclient -c "$dir/conf" -l "$dir/lease" -p "$dir/pid" "$iface" \
++    dhclient -c "$DHCP_DIR/conf" -l "$DHCP_DIR/lease" -p "$DHCP_DIR/pid" "$iface" \
          >>"$LOG_FILE" 2>&1 &
-     local dhpid=$!
+     DHCP_PID=$!
  
-@@ -195,21 +249,36 @@
+@@ -360,21 +423,51 @@ EOS
          sleep 1
          waited=$((waited + 1))
      done
--    kill "$dhpid" 2>/dev/null || true
--    wait "$dhpid" 2>/dev/null || true
--    if [ -f "$dir/pid" ]; then
--        kill "$(cat "$dir/pid" 2>/dev/null)" 2>/dev/null || true
+-    kill "$DHCP_PID" 2>/dev/null || true
+-    wait "$DHCP_PID" 2>/dev/null || true
+-    DHCP_PID=""
+-    if [ -f "$DHCP_DIR/pid" ]; then
+-        kill "$(cat "$DHCP_DIR/pid" 2>/dev/null)" 2>/dev/null || true
 +    # A detached daemon exits before its child has written the last result;
 +    # give that write a moment rather than declaring failure on the race.
-+    if [ ! -s "$dir/result" ]; then
++    if [ ! -s "$DHCP_DIR/result" ]; then
 +        sleep 1
      fi
-+    if [ ! -s "$dir/result" ]; then
-+        kill "$dhpid" 2>/dev/null || true
-+        if [ -f "$dir/pid" ]; then
-+            kill "$(cat "$dir/pid" 2>/dev/null)" 2>/dev/null || true
++    if [ ! -s "$DHCP_DIR/result" ]; then
++        kill "$DHCP_PID" 2>/dev/null || true
++        DHCP_PID=""
++        if [ -f "$DHCP_DIR/pid" ]; then
++            kill "$(cat "$DHCP_DIR/pid" 2>/dev/null)" 2>/dev/null || true
 +        fi
-+        rm -rf "$dir"
++        rm -rf "$DHCP_DIR"
++        DHCP_DIR=""
 +        return 1
 +    fi
 +    return 0
 +}
  
--    local out=""
--    if [ -s "$dir/result" ]; then
+-    if [ -s "$DHCP_DIR/result" ]; then
 -        local addr mask routers dns
--        read -r addr mask routers dns < "$dir/result"
+-        read -r addr mask routers dns < "$DHCP_DIR/result"
 -        [ -n "$mask" ] || mask=255.255.255.0
--        out="$addr/$(mask2prefix "$mask") ${routers%% *} ${dns%% *}"
-+# stop_dhcp_client <container id> -- undo start_dhcp_client. This dhclient has
-+# no -x and never sends a DHCPRELEASE, not even on a clean exit, so the lease
-+# is simply left to expire; a container restarted with the same identity gets
-+# an address back the same way it got this one. Callers run this BEFORE the
-+# epair is destroyed: the destroy would take the daemon's interface with it,
-+# the daemon would exit on its own first, and the kill here would be a no-op
-+# racing a dying process -- same end state, but no log line saying so.
+-        DHCP_LEASE="$addr/$(mask2prefix "$mask") ${routers%% *} ${dns%% *}"
++# stop_dhcp_client <container id> [jail iface] -- undo start_dhcp_client, for
++# one interface or, with no interface named, every one of the container's.
++# This dhclient has no -x and never sends a DHCPRELEASE, not even on a clean
++# exit, so the lease is simply left to expire; a container restarted with the
++# same identity gets an address back the same way it got this one. Callers run
++# this BEFORE the epair is destroyed: the destroy would take the daemon's
++# interface with it, the daemon would exit on its own first, and the kill here
++# would be a no-op racing a dying process -- same end state, but no log line
++# saying so. The bare <id>.dhcp spelling predates per-interface state.
 +stop_dhcp_client() {
-+    local dir=$(dhcp_state_dir "$1")
-+    if [ -f "$dir/pid" ]; then
-+        kill "$(cat "$dir/pid" 2>/dev/null)" 2>/dev/null || true
-+        log "stopped dhcp client for $1"
++    local container_id="$1" ifname="${2:-}"
++    local state_dir="${CNI_EPAIR_STATE:-/var/run/cni/freebsd-epair}" dir
++    if [ -n "$ifname" ]; then
++        set -- "$state_dir/$container_id.$ifname.dhcp" \
++               "$state_dir/$container_id.dhcp"
++    else
++        set -- "$state_dir/$container_id.dhcp" \
++               "$state_dir/$container_id".*.dhcp
      fi
-     rm -rf "$dir"
--    echo "$out"
+-    rm -rf "$DHCP_DIR"
+-    DHCP_DIR=""
++    for dir in "$@"; do
++        [ -d "$dir" ] || continue
++        if [ -f "$dir/pid" ]; then
++            kill "$(cat "$dir/pid" 2>/dev/null)" 2>/dev/null || true
++            log "stopped dhcp client for $container_id${ifname:+ ($ifname)}"
++        fi
++        rm -rf "$dir"
++    done
  }
  
  cmd_add() {
-@@ -306,8 +375,9 @@
+@@ -476,8 +569,9 @@ cmd_add() {
              # Only when no IPv4 came in: DHCP is IPv4-only here, and the
              # lease below overwrites $ip, losing a pinned address.
              #
@@ -177,15 +219,7 @@
              [ -z "$ip" ] && use_dhcp=yes
          elif [ -n "$ipam_type" ] && [ "$ipam_type" != "none" ] && [ "$ipam_type" != "static" ]; then
              local ipam_bin
-@@ -379,6 +449,7 @@
-     # behind on the bridge.
-     fail_add() {
-         log "ADD: FAILED: $1"
-+        stop_dhcp_client "$CNI_CONTAINERID"
-         ifconfig "$epair_a" destroy 2>/dev/null || true
-         del_epair "$CNI_CONTAINERID"
-         die "$1"
-@@ -399,25 +470,18 @@
+@@ -614,26 +708,18 @@ cmd_add() {
      ifconfig "$epair_a" up 2>/dev/null ||
          fail_add "could not bring up $epair_a"
  
@@ -202,7 +236,8 @@
 -    if [ -n "$use_dhcp" ]; then
 -        ifconfig "$epair_b" up 2>/dev/null ||
 -            fail_add "could not bring up $epair_b for DHCP"
--        local lease=$(dhcp_lease "$epair_b")
+-        dhcp_lease "$epair_b"
+-        local lease="$DHCP_LEASE"
 -        log "ADD: dhcp lease=$lease"
 -        [ -z "$lease" ] && fail_add "no DHCP response on $bridge for $epair_b"
 -        ip=$(echo "$lease" | awk '{print $1}')
@@ -214,11 +249,11 @@
 +    # jail. Either way it is the MAC the container ends up with.
 +    local client_mac="$mac"
 +    [ -z "$client_mac" ] &&
-+        client_mac=$(ifconfig "$epair_b" 2>/dev/null | awk '/ether/{print $2}')
++        client_mac=$(ifconfig "$epair_b" 2>/dev/null | grep ether | awk '{print $2}')
  
      # Move to jail
      ifconfig "$epair_b" vnet "$jail_id" >/dev/null 2>&1 ||
-@@ -436,6 +500,28 @@
+@@ -651,6 +737,28 @@ cmd_add() {
          actual_mac=$(ifconfig -j "$jail_id" "$ifname" 2>/dev/null | grep ether | awk '{print $2}')
      fi
  
@@ -231,10 +266,10 @@
 +        start_dhcp_client "$CNI_CONTAINERID" "$epair_a" "$client_mac" \
 +            "$jail_id" "$ifname" ||
 +            fail_add "no DHCP response on $bridge for $epair_a"
-+        local res="$(dhcp_state_dir "$CNI_CONTAINERID")/result"
-+        local lease=$(tr '\n' ' ' < "$res" 2>/dev/null)
++        local res="$DHCP_DIR/result"
++        local lease addr mask
++        lease=$(tr '\n' ' ' < "$res" 2>/dev/null)
 +        log "ADD: dhcp lease=$lease"
-+        local addr mask
 +        addr=$(sed -n '1p' "$res")
 +        mask=$(sed -n '2p' "$res")
 +        [ -n "$addr" ] || fail_add "empty DHCP lease result for $epair_a"
@@ -247,36 +282,33 @@
      # Configure IP -- the one step whose failure makes the whole result a lie.
      if [ -n "$ip" ]; then
          ifconfig -j "$jail_id" "$ifname" inet "$ip" >/dev/null 2>&1 ||
-@@ -515,12 +601,17 @@
-     # Get saved epair
-     local epair_a=$(get_epair "$CNI_CONTAINERID")
+@@ -737,6 +845,12 @@ cmd_del() {
  
-+    # Stop the lease-maintenance client FIRST: destroying the epair also
+     log "DEL: CNI_CONTAINERID=$CNI_CONTAINERID CNI_IFNAME=$ifname"
+ 
++    # Stop the lease-maintenance clients FIRST: destroying the epair also
 +    # destroys the a side, the client quits when its interface vanishes, and a
 +    # cleanly exiting dhclient unlinks its own pid file before we could kill
 +    # it -- same end state, but no log line saying the client was stopped.
-+    stop_dhcp_client "$CNI_CONTAINERID"
++    stop_dhcp_client "$CNI_CONTAINERID" "$ifname"
 +
-     if [ -n "$epair_a" ]; then
-         # Destroy epair (destroys both ends)
-         ifconfig "$epair_a" destroy 2>/dev/null || true
-         log "DEL: destroyed $epair_a"
-     fi
--
-     del_epair "$CNI_CONTAINERID"
- 
-     # Hand the addresses back. ADD delegates allocation to the IPAM plugin, and
-@@ -566,6 +657,14 @@
+     local epair_a
+     if [ -n "$ifname" ]; then
+         epair_a=$(get_epair "$CNI_CONTAINERID" "$ifname")
+@@ -805,6 +919,17 @@ cmd_check() {
          die "Interface $ifname not found in jail"
      fi
  
 +    # Advisory only: a dead client means the lease will lapse, but the
 +    # container still has connectivity right now.
-+    local dhcp_dir=$(dhcp_state_dir "$CNI_CONTAINERID")
-+    if [ -f "$dhcp_dir/pid" ] &&
-+        ! kill -0 "$(cat "$dhcp_dir/pid" 2>/dev/null)" 2>/dev/null; then
-+        log "CHECK: dhcp client for $CNI_CONTAINERID is not running"
-+    fi
++    local dhcp_dir
++    for dhcp_dir in "${CNI_EPAIR_STATE:-/var/run/cni/freebsd-epair}/$CNI_CONTAINERID.$ifname.dhcp" \
++                     "${CNI_EPAIR_STATE:-/var/run/cni/freebsd-epair}/$CNI_CONTAINERID.dhcp"; do
++        [ -f "$dhcp_dir/pid" ] || continue
++        if ! kill -0 "$(cat "$dhcp_dir/pid" 2>/dev/null)" 2>/dev/null; then
++            log "CHECK: dhcp client for $CNI_CONTAINERID ($ifname) is not running; the lease will lapse"
++        fi
++    done
 +
      cat <<EOF
  {

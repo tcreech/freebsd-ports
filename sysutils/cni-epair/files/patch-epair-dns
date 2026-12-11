@@ -1,0 +1,77 @@
+The runtime writes the container's resolv.conf from the first ADD result
+and rewrites it no more until restart, and this design -- no jexec, no
+guest binaries -- keeps the hook from editing files inside the jail. A
+renewal that changes the lease's DNS servers therefore leaves a stale
+resolver behind, and there is no honest repair from the host: say so.
+Only on leaseDns networks, whose resolver came from the lease in the
+first place; elsewhere the runtime's own servers are in that file and
+the lease never spoke for DNS at all.
+
+--- epair
++++ epair
+@@ -323,7 +323,7 @@ dhcp_state_dir() {
+     echo "$state_dir/$1.$2.dhcp"
+ }
+ 
+-# start_dhcp_client <container id> <host iface> <client mac> <jail id> <jail iface>
++# start_dhcp_client <container id> <host iface> <client mac> <jail id> <jail iface> [dns reported]
+ #
+ # Lease maintenance has to happen here, on the host side, and it has to be
+ # LONG-RUNNING. It cannot happen inside the jail: DHCP needs BPF to broadcast,
+@@ -355,7 +355,7 @@ dhcp_state_dir() {
+ # timeout; stops the client and returns 1 if no lease arrives.
+ start_dhcp_client() {
+     local container_id="$1" iface="$2" client_mac="$3"
+-    local jid="$4" jail_if="$5"
++    local jid="$4" jail_if="$5" dns_reported="${6:-}"
+     DHCP_DIR=$(dhcp_state_dir "$container_id" "$jail_if")
+     DHCP_PID=""
+     local wait_max="${CNI_EPAIR_DHCP_TIMEOUT:-20}"
+@@ -366,8 +366,8 @@ start_dhcp_client() {
+     # Paths are baked into the script rather than passed in the environment:
+     # dhclient builds the script's environment itself and does not pass ours
+     # through, so an exported variable never arrives.
+-    printf '#!/bin/sh\nLEASE_OUT=%s\nLOG_OUT=%s\nJID=%s\nJAIL_IF=%s\n' \
+-        "$DHCP_DIR/result" "$LOG_FILE" "$jid" "$jail_if" > "$DHCP_DIR/script"
++    printf '#!/bin/sh\nLEASE_OUT=%s\nLOG_OUT=%s\nJID=%s\nJAIL_IF=%s\nDNS_TRACKED=%s\n' \
++        "$DHCP_DIR/result" "$LOG_FILE" "$jid" "$jail_if" "$dns_reported" > "$DHCP_DIR/script"
+     cat >> "$DHCP_DIR/script" <<'EOS'
+ exec >>"$LOG_OUT" 2>&1
+ # dhclient runs this script by itself, with none of the plugin's functions in
+@@ -389,6 +389,21 @@ BOUND|RENEW|REBIND|REBOOT)
+             route -j "$JID" delete default >/dev/null 2>&1
+             route -j "$JID" add default ${new_routers%% *} >/dev/null 2>&1
+         fi
++        # DNS is the part of the lease nobody can fix from here. The runtime
++        # wrote the container's resolver from the first ADD result when the
++        # container started and rewrites it only on a restart; the design
++        # that keeps the client out of the jail -- no jexec, no guest
++        # binaries, Linux users included -- equally keeps this script from
++        # editing a file inside it. A renewal that changes the servers
++        # therefore leaves a stale resolv.conf behind, so say so -- but only
++        # on networks whose resolver came from the lease in the first place
++        # (leaseDns): elsewhere the runtime's own servers are in that file
++        # and the lease never spoke for DNS at all.
++        old_dns=$(sed -n '4p' "$LEASE_OUT" 2>/dev/null)
++        if [ -n "$DNS_TRACKED" ] && [ -n "$new_domain_name_servers" ] &&
++            [ "$new_domain_name_servers" != "$old_dns" ]; then
++            say "lease DNS servers changed: $old_dns -> $new_domain_name_servers; the container resolver was written at start and still names the old ones"
++        fi
+     fi
+     # One field per line -- address, mask, routers, DNS -- because the lists
+     # are space-separated within their lines and need no counting to parse.
+@@ -743,8 +758,13 @@ cmd_add() {
+     if [ -n "$use_dhcp" ]; then
+         ifconfig -j "$jail_id" "$ifname" up >/dev/null 2>&1 ||
+             fail_add "could not bring up $ifname in jail $jail_id for DHCP"
++        # Whether the lease's DNS server reaches the container's resolver at
++        # all: the result carries it only for leaseDns networks, so it is
++        # only worth tracking -- and warning about changes -- there.
++        local dns_reported=""
++        echo "$config" | grep -q '"leaseDns"[[:space:]]*:[[:space:]]*"\{0,1\}true' && dns_reported=yes
+         start_dhcp_client "$CNI_CONTAINERID" "$epair_a" "$client_mac" \
+-            "$jail_id" "$ifname" ||
++            "$jail_id" "$ifname" "$dns_reported" ||
+             fail_add "no DHCP response on $bridge for $epair_a"
+         local res="$DHCP_DIR/result"
+         local lease addr mask

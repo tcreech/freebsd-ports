@@ -1,0 +1,135 @@
+--- cni-epair.8
++++ cni-epair.8
+@@ -80,6 +80,11 @@ is active) while keeping a single deterministic
+ default route when multiple
+ .Nm
+ networks are attached to one container.
++Each install is verified by reading the jail's routing table back;
++a default route that cannot be installed is logged as a warning without
++failing the
++.Sy ADD ,
++under the premise that a crippled container beats no container.
+ .Ss CNI Commands
+ .Bl -tag -width "FEATURES"
+ .It Sy ADD
+@@ -109,7 +114,8 @@ and any temporary
+ .Xr dhclient 8
+ state are cleaned up before exiting.
+ .It Sy DEL
+-Destroys the host-side
++Stops any long-running DHCP client for the container,
++destroys the host-side
+ .Xr epair 4
+ recorded for
+ .Ev CNI_CONTAINERID
+@@ -122,6 +128,8 @@ delegated IPAM allocation on a best-effort basis.
+ .It Sy CHECK
+ Verifies that the container jail exists and still holds
+ .Ev CNI_IFNAME .
++Logs an advisory, without failing, if a DHCP client for the container is not
++running or the jail holds no default route.
+ .It Sy VERSION
+ Reports CNI specification support for versions
+ .Li 0.3.0 ,
+@@ -228,17 +236,41 @@ Address management configuration:
+ Runs a sandboxed
+ .Xr dhclient 8
+ instance on the host side of the
++.Li a
++interface, for the lifetime of the container rather than just the initial
++binding.
++The request carries the container MAC address (applied to the
+ .Li b
+-interface (after applying any static MAC address and sending the container
+-name as the DHCP
+-.Li host-name
+-option) before moving the interface into the jail.
++interface before the move, or the epair's own)
++as the DHCP
++.Li dhcp-client-identifier
++option and the container name as
++.Li host-name ,
++so server reservations keyed on the container MAC resolve.
++The client detaches after the first binding to renew the lease; a hook script
++reconfigures the jail side with
++.Ic ifconfig -j
++and
++.Ic route -j
++when a renewal changes the lease, and re-checks the default route on every
++lease event.
++The runtime rewrites the container's resolver only when the container starts,
++and
++.Nm
++edits no files inside the jail, so where a renewal changes the lease's DNS
++servers on a
++.Sy leaseDns
++network the hook logs that the container's resolver names the old ones.
+ Returns the leased IPv4 address and default gateway (plus DNS server when
+ .Sy leaseDns
+ is
+ .Li true )
+ without modifying the host's own routing table or
+ .Pa /etc/resolv.conf .
++Sy DEL
++stops the client; the lease itself is left to expire
++(see
++.Sx CAVEATS ) .
+ .It Sy static , none
+ Performs no IPAM delegation; addresses may still be supplied through
+ .Ev CNI_ARGS .
+@@ -327,18 +359,13 @@ Optional variables overriding runtime paths and timeouts:
+ .Bl -tag -width "CNI_EPAIR_DHCP_TIMEOUT"
+ .It Ev CNI_EPAIR_STATE
+ Directory holding per-container
+-.Xr epair 4
+-and gateway state files
++.Xr epair 4 ,
++gateway, and DHCP client state files
+ .Pq default: Pa /var/run/cni/freebsd-epair .
+ .It Ev CNI_EPAIR_LOG
+ Diagnostic log file; standard error is redirected here so JSON output on
+ standard output is never corrupted
+ .Pq default: Pa /var/log/cni-freebsd-epair.log .
+-.It Ev CNI_EPAIR_RUN
+-Parent directory for temporary
+-.Xr dhclient 8
+-files
+-.Pq default: Pa /var/run .
+ .It Ev CNI_EPAIR_DHCP_TIMEOUT
+ Maximum seconds to wait for a DHCP lease during
+ .Sy ADD
+@@ -364,6 +391,10 @@ CNI configuration files.
+ State directory mapping container IDs and interface names to host-side
+ .Xr epair 4
+ names and default gateways.
++.It Pa /var/run/cni/freebsd-epair/<id>.<ifname>.dhcp/
++Per-interface DHCP client state (pid file, lease, hook script) for
++.Sy dhcp
++networks.
+ .It Pa /var/log/cni-freebsd-epair.log
+ Plugin log file.
+ .El
+@@ -436,10 +467,19 @@ Run a container on a static LAN address:
+ .Sh CAVEATS
+ .Bl -bullet
+ .It
+-DHCP leases are acquired once on the host during
+-.Sy ADD
+-and are neither renewed nor released while the container runs.
+-Use static DHCP reservations or long lease times for long-lived containers.
++DHCP leases are maintained for the life of the container by a per-container
++.Xr dhclient 8
++client on the host, but are never
++.Em released :
++.Sy DEL
++stops the client and the lease is left to expire, because the base
++.Xr dhclient 8
++has no release code path.
++DHCP is IPv4-only; a second family needs
++.Sy host-local
++ranges or
++.Ev CNI_ARGS
++alongside.
+ .It
+ When a static IPv4 address is passed through
+ .Ev CNI_ARGS
