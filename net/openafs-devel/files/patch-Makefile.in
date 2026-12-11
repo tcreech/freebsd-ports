@@ -1,6 +1,6 @@
---- Makefile.in.orig	2025-03-11 02:58:17 UTC
+--- Makefile.in.orig	2026-12-11 12:53:45 UTC
 +++ Makefile.in
-@@ -192,7 +192,7 @@ rx_test: rx libafsrpc libafsauthent
+@@ -204,7 +204,7 @@ rx_test: rx libafsrpc libafsauthent
  
  rx_test: rx libafsrpc libafsauthent
  	+(${COMPILE_PART1} rx/test ${COMPILE_PART2})
