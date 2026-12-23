@@ -1,3 +1,166 @@
+  <vuln vid="3db4f8ca-fecd-11f1-98c4-04421a04139e">
+    <topic>librelp -- remotely triggerable crash on failed TLS handshake</topic>
+    <affects>
+      <package>
+	<name>librelp</name>
+	<range><ge>2.0.0</ge><lt>2.0.1</lt></range>
+      </package>
+    </affects>
+    <description>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+	<p>The librelp project reports:</p>
+	<blockquote cite="https://github.com/rsyslog/librelp/releases/tag/v2.0.1">
+	  <p>OpenSSL: a failed first TLS handshake no longer crashes a
+	  listener with DNS lookups enabled.</p>
+	  <p>Since 2.0.0 a new connection waits for its reverse DNS
+	  lookup before TLS starts. If the TLS handshake then failed,
+	  librelp tried to send a "serverclose" over the TLS object
+	  that was already freed. With OpenSSL before 3.2 this crashed
+	  the process. Any host that can reach the listener could
+	  trigger it, without credentials. Listeners that use GnuTLS,
+	  plain TCP or OpenSSL 3.2 and newer are not affected, nor are
+	  librelp releases before 2.0.0.</p>
+	  <p>Workaround for 2.0.0: disable DNS lookups (rsyslog:
+	  global(net.enableDNS="off")), use GnuTLS, or restrict the
+	  RELP port to known senders.</p>
+	</blockquote>
+      </body>
+    </description>
+    <references>
+      <cvename>CVE-2026-151663</cvename>
+      <url>https://github.com/rsyslog/librelp/releases/tag/v2.0.1</url>
+    </references>
+    <dates>
+      <discovery>2026-12-23</discovery>
+      <entry>2026-12-23</entry>
+    </dates>
+  </vuln>
+
+  <vuln vid="68c1bc82-fec9-11f1-b7f3-6717106fa562">
+    <topic>mp4v2 -- multiple vulnerabilities</topic>
+    <affects>
+      <package>
+	<name>mp4v2</name>
+	<range><lt>2.1.4</lt></range>
+      </package>
+    </affects>
+    <description>
+	<body xmlns="http://www.w3.org/1999/xhtml">
+	<p>mp4v2 project reports:</p>
+	<blockquote cite="https://github.com/enzo1982/mp4v2/releases/tag/v2.1.4">
+	  <ul>
+	    <li>Unencrypted track sample writing in MP4EncAndCopySample() and MP4EncAndCopyTrack() when dependency data is present</li>
+	    <li>CVE-2023-33716, CVE-2023-33720: Memory leaks in MP4StringProperty and MP4BytesProperty</li>
+	    <li>CVE-2023-33717, CVE-2023-33718, CVE-2023-33719: Memory leaks when MP4File::ReadBytes() throws an exception</li>
+	    <li>CVE-2024-58397: Null pointer dereference and out-of-bounds read in MP4File::GetChapters()</li>
+	    <li>Heap buffer overflow in MP4Track::WriteSample() on very large samples</li>
+	    <li>Heap buffer overflow in MP4Info(), out-of-bounds reads on malformed tags, and memory leaks or crashes</li>
+	    <li>Stack buffer overflow in mp4chaps when importing overlong chapter titles</li>
+	    <li>Stack overflow when parsing deeply nested atoms</li>
+	    <li>Excessive memory allocations caused by invalid atom sizes</li>
+	    <li>Out-of-bounds reads when parsing RTP packets from malformed hint tracks</li>
+	    <li>Several null pointer dereferences</li>
+	  </ul>
+	</blockquote>
+	</body>
+    </description>
+    <references>
+      <cvename>CVE-2023-33716</cvename>
+      <cvename>CVE-2023-33717</cvename>
+      <cvename>CVE-2023-33718</cvename>
+      <cvename>CVE-2023-33719</cvename>
+      <cvename>CVE-2023-33720</cvename>
+      <cvename>CVE-2024-58397</cvename>
+      <url>https://github.com/enzo1982/mp4v2/releases/tag/v2.1.4</url>
+    </references>
+    <dates>
+      <discovery>2023-06-14</discovery>
+      <entry>2026-12-23</entry>
+    </dates>
+  </vuln>
+
+  <vuln vid="d200853a-f988-11f1-b524-5bb568049d55">
+    <topic>Stalwart -- multiple vulnerabilities</topic>
+    <affects>
+      <package>
+	<name>stalwart</name>
+	<range><lt>1.3.1</lt></range>
+      </package>
+    </affects>
+    <description>
+	<body xmlns="http://www.w3.org/1999/xhtml">
+	<p>The Stalwart 1.3.1 changelog reports:</p>
+	<blockquote cite="https://github.com/stalwartlabs/stalwart/releases/tag/v1.3.1">
+	  <ul>
+	    <li>Outbound delivery verifies the MX certificate against
+	      WebPKI for domains with an enforced MTA-STS policy whose MX
+	      publishes only unusable DNSSEC TLSA records; it was not
+	      verified at all.</li>
+	    <li>Header parsing memory is bounded by mail-parser 1.0.6's
+	      header limits, and messages that reach them are
+	      rejected.</li>
+	    <li>Sieve: user scripts' :regex tests, flag actions and regex
+	      compilation count against the script's scan limit, and user
+	      scripts can no longer use look-around, back-references or
+	      atomic groups in :regex.</li>
+	    <li>DMARC failure and aggregate reports are sent to at most the
+	      first five ruf or rua addresses of a record.</li>
+	    <li>Unauthenticated mail without a From header and without a
+	      DMARC author domain is rejected.</li>
+	    <li>Tenant administrators no longer see principals, free/busy
+	      or working hours of other tenants.</li>
+	    <li>A sharee who sees an event with hideAttendees restricted
+	      can no longer move it, within the owner's account, to a
+	      calendar where they would see every attendee.</li>
+	  </ul>
+	</blockquote>
+	</body>
+    </description>
+    <references>
+      <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-6v92-3hf7-wpfg</url>
+      <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-m4r2-2mw2-rcfv</url>
+      <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-gc5x-8gpx-4ch5</url>
+      <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-gxwx-4rmh-4h2r</url>
+      <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-835h-7v8h-pvm5</url>
+      <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-gm3m-m78r-xcg4</url>
+      <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-m86w-pqvx-8hh4</url>
+      <url>https://github.com/stalwartlabs/stalwart/releases/tag/v1.3.1</url>
+    </references>
+    <dates>
+      <discovery>2026-12-16</discovery>
+      <entry>2026-12-23</entry>
+    </dates>
+  </vuln>
+
+  <vuln vid="f0ed10cc-fec1-11f1-98a1-6c3c8c48b2d0">
+    <topic>ripmime -- TNEF attachment titles</topic>
+    <affects>
+<package>
+<name>ripmime</name>
+<range><lt>1.4.1.1</lt></range>
+</package>
+    </affects>
+    <description>
+	<body xmlns="http://www.w3.org/1999/xhtml">
+	<p>ripmime reports:</p>
+	<blockquote cite="https://github.com/inflex/ripMIME/releases/tag/1.4.1.1">
+	  <p>TNEF (winmail.dat) attachment titles were used as file
+	    names without being checked, so a title such as "../../x" was
+	    written outside of the output directory. Titles are now reduced
+	    to a plain file name.</p>
+	  <p>Workaround for older versions: --no-tnef.</p>
+	</blockquote>
+	</body>
+    </description>
+    <references>
+      <url>https://github.com/inflex/ripMIME/releases/tag/1.4.1.1</url>
+    </references>
+    <dates>
+      <discovery>2026-12-23</discovery>
+      <entry>2026-12-23</entry>
+    </dates>
+  </vuln>
+
   <vuln vid="64e1bde2-fea4-11f1-9cc2-3c7c3fba4204">
     <topic>Keycloak -- multiple vulnerabilities</topic>
     <affects>
@@ -1964,11 +2127,14 @@
       <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-j8q8-7gp2-3fvx</url>
       <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-whgm-9wf9-v2hh</url>
       <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-qwhw-69fg-jr4w</url>
+      <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-8ph4-gxp2-47mm</url>
+      <url>https://github.com/stalwartlabs/stalwart/security/advisories/GHSA-wvr2-9rch-wjf5</url>
       <url>https://github.com/stalwartlabs/stalwart/releases/tag/v1.3.0</url>
     </references>
     <dates>
       <discovery>2026-12-14</discovery>
       <entry>2026-12-14</entry>
+      <modified>2026-12-23</modified>
     </dates>
   </vuln>
 
